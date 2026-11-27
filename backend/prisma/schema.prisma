@@ -1,0 +1,127 @@
+// Generator: membuat Prisma Client untuk TypeScript.
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Koneksi database PostgreSQL dari variabel lingkungan DATABASE_URL.
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Jenis kategori dan transaksi.
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+// Pengguna: pemilik semua data lain; menghapus pengguna ikut menghapus datanya (cascade).
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String        @db.VarChar(100)
+  email        String        @unique @db.VarChar(255)
+  // Hash bcrypt kata sandi, bukan kata sandi asli.
+  passwordHash String        @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  categories   Category[]
+  transactions Transaction[]
+  budgets      Budget[]
+  savingsGoals SavingsGoal[]
+
+  @@map("users")
+}
+
+// Kategori pemasukan/pengeluaran milik pengguna (isDefault = bawaan, tidak bisa dihapus).
+model Category {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  name         String        @db.VarChar(80)
+  type         CategoryType
+  color        String?       @db.VarChar(7)
+  icon         String?       @db.VarChar(40)
+  isDefault    Boolean       @default(false) @map("is_default")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets      Budget[]
+
+  // Nama kategori unik per pengguna untuk setiap jenis.
+  @@unique([userId, name, type])
+  @@index([userId])
+  @@map("categories")
+}
+
+// Transaksi pemasukan/pengeluaran; amount dalam Rupiah bulat, date hanya tanggal tanpa jam.
+model Transaction {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  categoryId  String   @map("category_id") @db.Uuid
+  type        CategoryType
+  amount      Int
+  date        DateTime @db.Date
+  note        String?  @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Kategori yang sudah dipakai transaksi tidak bisa dihapus (Restrict).
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([date])
+  @@index([categoryId])
+  // Indeks untuk mempercepat daftar transaksi per pengguna dan ringkasan per bulan.
+  @@index([userId, date])
+  @@map("transactions")
+}
+
+// Anggaran bulanan per kategori; month berisi tanggal 1 bulan tersebut.
+model Budget {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  month      DateTime @db.Date
+  amount     Int
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  // Satu anggaran per kategori per bulan untuk setiap pengguna.
+  @@unique([userId, categoryId, month])
+  @@index([userId])
+  @@index([categoryId])
+  @@map("budgets")
+}
+
+// Target tabungan; jumlah terkumpul dihitung dari setoran, bukan disimpan di sini.
+model SavingsGoal {
+  id            String                @id @default(uuid()) @db.Uuid
+  userId        String                @map("user_id") @db.Uuid
+  name          String                @db.VarChar(80)
+  targetAmount  Int                   @map("target_amount")
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions SavingsContribution[]
+
+  @@index([userId])
+  @@map("savings_goals")
+}
+
+// Satu setoran tabungan; dicatat terpisah dari transaksi arus kas.
+model SavingsContribution {
+  id        String      @id @default(uuid()) @db.Uuid
+  goalId    String      @map("goal_id") @db.Uuid
+  amount    Int
+  date      DateTime    @db.Date
+  note      String?     @db.VarChar(200)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  goal      SavingsGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId])
+  @@index([date])
+  @@map("savings_contributions")
+}

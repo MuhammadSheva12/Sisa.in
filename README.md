@@ -1,36 +1,156 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sisa.in
 
-## Getting Started
+Sisa.in adalah aplikasi pencatatan keuangan pribadi untuk membantu pengguna memahami arus kas, mengatur batas pengeluaran per kategori, dan membangun kebiasaan menabung.
 
-First, run the development server:
+> Antarmuka dan panduan menggunakan Bahasa Indonesia. Aplikasi lokal berjalan di `http://localhost:3000`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Fitur
+
+- Autentikasi daftar, masuk, keluar dengan JWT pada cookie `httpOnly`.
+- Kategori pemasukan dan pengeluaran dengan kategori bawaan.
+- Pencatatan transaksi, filter, pagination, dan format nominal Rupiah.
+- Budget Planner bulanan dengan jumlah terpakai, sisa, persentase, dan status aman, mendekati batas, atau melewati batas.
+- Target tabungan dan setoran yang dicatat terpisah dari transaksi.
+- Ringkasan dashboard, grafik arus kas, transaksi terbaru, serta notifikasi saat data dicatat.
+- Navigasi responsif untuk layar ponsel dan desktop.
+
+## Demo
+
+- **Demo lokal:** `http://localhost:3000` setelah aplikasi dijalankan.
+- **Demo online:** belum tersedia.
+- **Akun demo seed:** `demo@sisa.in` / `SisaInDemo2026!` (untuk lingkungan lokal saja).
+
+Jangan gunakan kata sandi demo tersebut untuk akun pribadi atau lingkungan publik. Seed dapat dijalankan berulang kali untuk menyiapkan data demo.
+
+## Tangkapan layar
+
+Screenshot aplikasi belum disertakan di repository. Tambahkan tangkapan layar antarmuka desktop dan mobile ke `docs/screenshots/`, lalu tampilkan di bagian ini sebelum membagikan README sebagai portofolio.
+
+## Teknologi
+
+| Bagian | Teknologi |
+| --- | --- |
+| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
+| Backend | Express.js, TypeScript, Zod |
+| Database | PostgreSQL, Prisma |
+| Keamanan | JWT cookie `httpOnly`, bcrypt, Helmet, CORS, rate limiting |
+| Visualisasi | Recharts |
+| Lingkungan lokal | Docker Compose |
+
+## Arsitektur
+
+```text
+Browser (:3000)
+    -> Next.js UI dan API proxy (/api/v1)
+    -> Express REST API (:4000)
+    -> Prisma ORM
+    -> PostgreSQL (:5433 pada host lokal)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+API dipisahkan menjadi routes, controllers, services, dan validasi Zod. Autentikasi diproses melalui middleware; query data dibatasi berdasarkan pengguna yang sedang masuk.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### ERD
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```mermaid
+erDiagram
+  USERS ||--o{ CATEGORIES : owns
+  USERS ||--o{ TRANSACTIONS : records
+  USERS ||--o{ BUDGETS : sets
+  USERS ||--o{ SAVINGS_GOALS : creates
+  SAVINGS_GOALS ||--o{ SAVINGS_CONTRIBUTIONS : receives
+  CATEGORIES ||--o{ TRANSACTIONS : classifies
+  CATEGORIES ||--o{ BUDGETS : limits
+```
 
-## Learn More
+Dokumen kebutuhan produk ada di [docs/PRD.md](docs/PRD.md). Detail ERD ada di [docs/erd.md](docs/erd.md), daftar endpoint dan format respons ada di [docs/api.md](docs/api.md), dan bahan tanya jawab wawancara ada di [docs/interview.md](docs/interview.md).
 
-To learn more about Next.js, take a look at the following resources:
+## Menjalankan secara lokal (Windows PowerShell)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Pastikan Node.js, npm, dan Docker Desktop tersedia. Buat berkas environment dari contoh; jika `.env` sudah berisi konfigurasi sendiri, jangan menimpanya.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```powershell
+Copy-Item .env.example .env
+Copy-Item backend\.env.example backend\.env
+docker compose up -d db
+Set-Location backend
+npm.cmd ci
+npm.cmd run db:generate
+npm.cmd run db:migrate:deploy
+npm.cmd run db:seed
+Set-Location ..
+npm.cmd ci
+npm.cmd run dev
+```
 
-## Deploy on Vercel
+Buka `http://localhost:3000`. Skrip pengembangan menjalankan frontend pada port 3000 dan API pada port 4000. PostgreSQL pada Compose dipetakan ke `localhost:5433`. Periksa `backend/.env` agar `DATABASE_URL` sesuai dengan konfigurasi database lokal.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Menjalankan semua layanan dengan Docker
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose exec api npm run db:seed
+```
+
+Kemudian buka `http://localhost:3000`. Untuk menghentikan layanan tanpa menghapus volume database:
+
+```powershell
+docker compose down
+```
+
+## Perintah pengembangan
+
+Jalankan dari root repository:
+
+```powershell
+npm.cmd run dev       # frontend :3000 dan backend :4000
+npm.cmd run lint      # pemeriksaan ESLint frontend
+npm.cmd run build     # build frontend
+```
+
+Jalankan perintah backend dari folder `backend/`:
+
+```powershell
+npm.cmd run build
+npm.cmd test
+npm.cmd run db:studio
+```
+
+## Environment
+
+Salin nilai contoh pada `.env.example` dan `backend/.env.example`, lalu sesuaikan untuk lingkungan Anda. Variabel inti:
+
+| Variabel | Kegunaan |
+| --- | --- |
+| `DATABASE_URL` | URL koneksi PostgreSQL untuk backend |
+| `JWT_SECRET` | Secret acak untuk menandatangani sesi JWT |
+| `CLIENT_ORIGIN` | Origin frontend yang diizinkan oleh CORS |
+| `PORT` | Port API; default lokal `4000` |
+| `NEXT_PUBLIC_API_URL` | Prefix API yang dipakai frontend; default `/api/v1` |
+
+Jangan commit file `.env` atau secret produksi ke repository.
+
+## Deployment
+
+Repository ini belum memiliki URL demo publik. Untuk deployment, siapkan PostgreSQL terkelola (misalnya Neon atau Supabase), deploy API Express ke Railway atau Render, lalu deploy frontend Next.js ke Vercel. Atur environment variable produksi, origin CORS, URL database, dan secret JWT pada dashboard masing-masing platform. Jalankan migrasi Prisma pada database produksi sebelum menerima trafik; jangan gunakan kredensial seed demo di deployment publik.
+
+## Struktur repository
+
+```text
+.
+├── app/                 # halaman dan layout Next.js
+├── components/          # komponen antarmuka
+├── lib/                 # utilitas dan akses API frontend
+├── backend/
+│   ├── prisma/          # skema, migrasi, dan seed
+│   ├── src/             # routes, controllers, services, middleware
+│   └── test/            # pengujian backend
+├── docs/                # dokumentasi API, ERD, dan wawancara
+├── public/              # ilustrasi dan aset suara
+├── .github/workflows/   # workflow CI
+└── compose.yaml         # PostgreSQL, API, dan frontend
+```
+
+## Catatan portofolio
+
+Sisa.in menampilkan alur full-stack dari formulir dan validasi hingga API, database relasional, autentikasi, serta perhitungan budget. Sebelum mengirim lamaran, lengkapi bagian screenshot dan tautan demo publik setelah deployment.
