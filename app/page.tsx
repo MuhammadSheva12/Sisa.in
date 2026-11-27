@@ -430,7 +430,7 @@ export default function Home() {
           </div>
           <Image className="heading-illustration" src="/illustrations/monthly-plan.svg" width={130} height={90} alt="" priority />
           <button className="primary-button desktop-add" type="button" onClick={() => setShowForm(true)}>
-            <span aria-hidden="true">＋</span> 
+            <span aria-hidden="true">＋</span> Tambah transaksi
           </button>
         </section>
 
@@ -463,7 +463,7 @@ export default function Home() {
 
         <footer className="page-footer"><span>Transaksi dan kategori tersimpan di akunmu.</span><span>Sisa.in</span></footer>
       </div>
-      
+
       {/* Navigasi melayang, notifikasi, dan dialog tambah/ubah transaksi */}
       <FloatingNav activeNav={activeNav} onNavigate={navigate} />
       {notice && <TransactionAlert transaction={notice} onDismiss={() => setNotice(null)} />}
