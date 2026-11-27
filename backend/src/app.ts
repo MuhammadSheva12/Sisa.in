@@ -17,6 +17,7 @@ export const app = express();
 
 // Keamanan dasar: sembunyikan header X-Powered-By dan pasang header pengaman dari Helmet.
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(helmet());
 // Izinkan hanya origin frontend, dengan credentials agar cookie sesi ikut terkirim.
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
