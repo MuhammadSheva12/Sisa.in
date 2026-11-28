@@ -1,5 +1,9 @@
 # Sisa.in
 
+**Atur uang, lebih tenang.**
+
+[Demo online](https://sisa-in-tau.vercel.app/) · [Dokumentasi API](docs/api.md)
+
 Sisa.in adalah aplikasi pencatatan keuangan pribadi untuk membantu pengguna memahami arus kas, mengatur batas pengeluaran per kategori, dan membangun kebiasaan menabung.
 
 > Antarmuka dan panduan menggunakan Bahasa Indonesia. Aplikasi lokal berjalan di `http://localhost:3000`.
@@ -16,36 +20,43 @@ Sisa.in adalah aplikasi pencatatan keuangan pribadi untuk membantu pengguna mema
 
 ## Demo
 
-- **Demo lokal:** `http://localhost:3000` setelah aplikasi dijalankan.
 - **Demo online:** [https://sisa-in-tau.vercel.app/](https://sisa-in-tau.vercel.app/)
+- **Akun demo:** daftar akun baru langsung di halaman demo. Tidak perlu email asli.
+- **Demo lokal:** `http://localhost:3000` setelah aplikasi dijalankan.
 
 ## Tangkapan layar
 
-Screenshot aplikasi belum disertakan di repository. Tambahkan tangkapan layar antarmuka desktop dan mobile ke `docs/screenshots/`, lalu tampilkan di bagian ini sebelum membagikan README sebagai portofolio.
+| Dashboard | Budget Planner |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Budget Planner](docs/screenshots/budget.png) |
+
+| Transaksi | Tampilan mobile |
+|---|---|
+| ![Transaksi](docs/screenshots/transactions.png) | ![Mobile](docs/screenshots/mobile.png) |
 
 ## Tech Stack
 
-| Category | Technologies |
+| Kategori | Teknologi |
 |---|---|
 | Frontend | Next.js, React, TypeScript |
 | Styling | Tailwind CSS |
 | Backend | Node.js, Express.js, TypeScript |
-| API Validation | Zod |
+| Validasi API | Zod |
 | ORM | Prisma |
 | Database | PostgreSQL |
-| Authentication | JWT, HttpOnly Cookies |
-| Password Security | bcrypt |
-| Security | Helmet, CORS, Rate Limiting |
-| Development Environment | Docker Compose |
+| Autentikasi | JWT, HttpOnly Cookies |
+| Keamanan password | bcrypt |
+| Keamanan API | Helmet, CORS, Rate Limiting |
+| Lingkungan pengembangan | Docker Compose |
 
-### Infrastructure & Deployment
+### Infrastruktur & Deployment
 
-| Service | Purpose |
+| Layanan | Kegunaan |
 |---|---|
-| Vercel | Frontend deployment |
-| Railway | Backend API deployment |
-| Neon | Managed PostgreSQL database |
-| Docker Compose | Local development environment |
+| Vercel | Deployment frontend |
+| Railway | Deployment API backend |
+| Neon | PostgreSQL terkelola |
+| Docker Compose | Lingkungan pengembangan lokal |
 
 ## Arsitektur Sistem
 
@@ -93,11 +104,13 @@ erDiagram
 
 Pada skema Prisma, setiap pengguna memiliki kategori, transaksi, anggaran, dan target tabungan. Setoran tabungan terhubung ke target tabungan, bukan langsung ke pengguna.
 
-Dokumen kebutuhan produk ada di [docs/PRD.md](docs/PRD.md). Detail ERD ada di [docs/erd.md](docs/erd.md), daftar endpoint dan format respons ada di [docs/api.md](docs/api.md), dan bahan tanya jawab wawancara ada di [docs/interview.md](docs/interview.md). Pastikan seluruh berkas tersebut memang tersedia di repository.
+Dokumentasi lengkap: [PRD](docs/PRD.md), [ERD](docs/erd.md), dan [daftar endpoint API](docs/api.md).
 
-## Menjalankan secara lokal (Windows PowerShell)
+## Menjalankan secara lokal
 
 Pastikan Node.js, npm, dan Docker Desktop tersedia. Buat berkas environment dari contoh; jika `.env` sudah berisi konfigurasi sendiri, jangan menimpanya.
+
+### Windows (PowerShell)
 
 ```powershell
 Copy-Item .env.example .env
@@ -111,6 +124,22 @@ npm.cmd run db:seed
 Set-Location ..
 npm.cmd ci
 npm.cmd run dev
+```
+
+### macOS / Linux
+
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+docker compose up -d db
+cd backend
+npm ci
+npm run db:generate
+npm run db:migrate:deploy
+npm run db:seed
+cd ..
+npm ci
+npm run dev
 ```
 
 Buka `http://localhost:3000`. Skrip pengembangan menjalankan frontend pada port 3000 dan API pada port 4000. PostgreSQL pada Compose dipetakan ke `localhost:5433`. Periksa `backend/.env` agar `DATABASE_URL` sesuai dengan konfigurasi database lokal.
@@ -128,7 +157,7 @@ Kemudian buka `http://localhost:3000`. Untuk menghentikan layanan tanpa menghapu
 ```powershell
 docker compose down
 ```
-z
+
 ## Perintah pengembangan
 
 Jalankan dari root repository:
@@ -147,6 +176,8 @@ npm.cmd test
 npm.cmd run db:studio
 ```
 
+> Pengguna macOS/Linux cukup mengganti `npm.cmd` dengan `npm`.
+
 ## Environment
 
 Salin nilai contoh pada `.env.example` dan `backend/.env.example`, lalu sesuaikan untuk lingkungan Anda. Variabel inti:
@@ -163,7 +194,17 @@ Jangan commit file `.env` atau secret produksi ke repository.
 
 ## Deployment
 
-Status deployment dan URL demo publik tidak dapat dipastikan dari empat berkas konfigurasi yang diperiksa. Jika belum tersedia, untuk deployment Anda dapat menyiapkan PostgreSQL terkelola (misalnya Neon atau Supabase), deploy API Express ke Railway atau Render, lalu deploy frontend Next.js ke Vercel. Atur environment variable produksi, origin CORS, URL database, dan secret JWT pada dashboard masing-masing platform. Jalankan migrasi Prisma pada database produksi sebelum menerima trafik; jangan gunakan kredensial seed demo di deployment publik.
+Sisa.in di-deploy dengan arsitektur terpisah:
+
+| Layanan | Platform |
+|---|---|
+| Frontend (Next.js) | Vercel |
+| Backend (Express REST API) | Railway |
+| Database (PostgreSQL) | Neon |
+
+Frontend meneruskan request `/api/v1` ke backend melalui API proxy. Environment variable produksi (`DATABASE_URL`, `JWT_SECRET`, `CLIENT_ORIGIN`, `NEXT_PUBLIC_API_URL`) diatur lewat dashboard masing-masing platform, dan migrasi Prisma dijalankan pada database produksi sebelum rilis (`npm run db:migrate:deploy`). Kredensial seed demo tidak digunakan pada deployment publik.
+
+Demo online: [https://sisa-in-tau.vercel.app/](https://sisa-in-tau.vercel.app/)
 
 ## Struktur repository
 
@@ -176,12 +217,18 @@ Status deployment dan URL demo publik tidak dapat dipastikan dari empat berkas k
 │   ├── prisma/          # skema, migrasi, dan seed
 │   ├── src/             # routes, controllers, services, middleware
 │   └── test/            # pengujian backend
-├── docs/                # dokumentasi API, ERD, dan wawancara
+├── docs/                # dokumentasi API, ERD, dan PRD
 ├── public/              # ilustrasi dan aset suara
 ├── .github/workflows/   # workflow CI
 └── compose.yaml         # PostgreSQL, API, dan frontend
 ```
 
-## Catatan portofolio
+## Tentang proyek ini
 
-Sisa.in menampilkan alur full-stack dari formulir dan validasi hingga API, database relasional, autentikasi, serta perhitungan budget. Sebelum mengirim lamaran, lengkapi bagian screenshot dan tautan demo publik setelah deployment.
+Sisa.in saya bangun sebagai proyek full-stack untuk mempraktikkan alur lengkap aplikasi web: validasi input dengan Zod, REST API berlapis (routes, controllers, services), autentikasi JWT dengan cookie `httpOnly`, database relasional dengan Prisma dan PostgreSQL, serta logika perhitungan budget bulanan.
+
+Masukan dan saran sangat diterima lewat Issues atau pull request.
+
+## Lisensi
+
+Dirilis di bawah [MIT License](LICENSE).
