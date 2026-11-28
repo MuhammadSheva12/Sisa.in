@@ -18,9 +18,7 @@ Sisa.in adalah aplikasi pencatatan keuangan pribadi untuk membantu pengguna mema
 
 - **Demo lokal:** `http://localhost:3000` setelah aplikasi dijalankan.
 - **Demo online:** belum tersedia.
-- **Akun demo seed:** `demo@sisa.in` / `SisaInDemo2026!` (untuk lingkungan lokal saja).
-
-Jangan gunakan kata sandi demo tersebut untuk akun pribadi atau lingkungan publik. Seed dapat dijalankan berulang kali untuk menyiapkan data demo.
+Informasi akun demo dan ketersediaan demo online perlu dikonfirmasi dari konfigurasi seed dan deployment aktual sebelum README dipublikasikan.
 
 ## Tangkapan layar
 
@@ -56,13 +54,15 @@ erDiagram
   USERS ||--o{ CATEGORIES : owns
   USERS ||--o{ TRANSACTIONS : records
   USERS ||--o{ BUDGETS : sets
-  USERS ||--o{ SAVINGS_GOALS : creates
+  USERS ||--o{ SAVINGS_GOALS : owns
   SAVINGS_GOALS ||--o{ SAVINGS_CONTRIBUTIONS : receives
   CATEGORIES ||--o{ TRANSACTIONS : classifies
   CATEGORIES ||--o{ BUDGETS : limits
 ```
 
-Dokumen kebutuhan produk ada di [docs/PRD.md](docs/PRD.md). Detail ERD ada di [docs/erd.md](docs/erd.md), daftar endpoint dan format respons ada di [docs/api.md](docs/api.md), dan bahan tanya jawab wawancara ada di [docs/interview.md](docs/interview.md).
+Pada skema Prisma, setiap pengguna memiliki kategori, transaksi, anggaran, dan target tabungan. Setoran tabungan terhubung ke target tabungan, bukan langsung ke pengguna.
+
+Dokumen kebutuhan produk ada di [docs/PRD.md](docs/PRD.md). Detail ERD ada di [docs/erd.md](docs/erd.md), daftar endpoint dan format respons ada di [docs/api.md](docs/api.md), dan bahan tanya jawab wawancara ada di [docs/interview.md](docs/interview.md). Pastikan seluruh berkas tersebut memang tersedia di repository.
 
 ## Menjalankan secara lokal (Windows PowerShell)
 
@@ -132,7 +132,7 @@ Jangan commit file `.env` atau secret produksi ke repository.
 
 ## Deployment
 
-Repository ini belum memiliki URL demo publik. Untuk deployment, siapkan PostgreSQL terkelola (misalnya Neon atau Supabase), deploy API Express ke Railway atau Render, lalu deploy frontend Next.js ke Vercel. Atur environment variable produksi, origin CORS, URL database, dan secret JWT pada dashboard masing-masing platform. Jalankan migrasi Prisma pada database produksi sebelum menerima trafik; jangan gunakan kredensial seed demo di deployment publik.
+Status deployment dan URL demo publik tidak dapat dipastikan dari empat berkas konfigurasi yang diperiksa. Jika belum tersedia, untuk deployment Anda dapat menyiapkan PostgreSQL terkelola (misalnya Neon atau Supabase), deploy API Express ke Railway atau Render, lalu deploy frontend Next.js ke Vercel. Atur environment variable produksi, origin CORS, URL database, dan secret JWT pada dashboard masing-masing platform. Jalankan migrasi Prisma pada database produksi sebelum menerima trafik; jangan gunakan kredensial seed demo di deployment publik.
 
 ## Struktur repository
 
