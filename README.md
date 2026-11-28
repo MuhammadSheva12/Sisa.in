@@ -17,35 +17,66 @@ Sisa.in adalah aplikasi pencatatan keuangan pribadi untuk membantu pengguna mema
 ## Demo
 
 - **Demo lokal:** `http://localhost:3000` setelah aplikasi dijalankan.
-- **Demo online:** belum tersedia.
-Informasi akun demo dan ketersediaan demo online perlu dikonfirmasi dari konfigurasi seed dan deployment aktual sebelum README dipublikasikan.
+- **Demo online:** [https://sisa-in-tau.vercel.app/](https://sisa-in-tau.vercel.app/)
 
 ## Tangkapan layar
 
 Screenshot aplikasi belum disertakan di repository. Tambahkan tangkapan layar antarmuka desktop dan mobile ke `docs/screenshots/`, lalu tampilkan di bagian ini sebelum membagikan README sebagai portofolio.
 
-## Teknologi
+## Tech Stack
 
-| Bagian | Teknologi |
-| --- | --- |
-| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
-| Backend | Express.js, TypeScript, Zod |
-| Database | PostgreSQL, Prisma |
-| Keamanan | JWT cookie `httpOnly`, bcrypt, Helmet, CORS, rate limiting |
-| Visualisasi | Recharts |
-| Lingkungan lokal | Docker Compose |
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Node.js, Express.js, TypeScript |
+| API Validation | Zod |
+| ORM | Prisma |
+| Database | PostgreSQL |
+| Authentication | JWT, HttpOnly Cookies |
+| Password Security | bcrypt |
+| Security | Helmet, CORS, Rate Limiting |
+| Development Environment | Docker Compose |
 
-## Arsitektur
+### Infrastructure & Deployment
+
+| Service | Purpose |
+|---|---|
+| Vercel | Frontend deployment |
+| Railway | Backend API deployment |
+| Neon | Managed PostgreSQL database |
+| Docker Compose | Local development environment |
+
+## Arsitektur Sistem
+
+Sisa.in menggunakan arsitektur frontend dan backend yang terpisah. Frontend berkomunikasi dengan backend melalui API untuk memproses data dan menjalankan fungsi aplikasi.
 
 ```text
-Browser (:3000)
-    -> Next.js UI dan API proxy (/api/v1)
-    -> Express REST API (:4000)
-    -> Prisma ORM
-    -> PostgreSQL (:5433 pada host lokal)
+                Pengguna / Browser
+                       |
+                       v
+               Next.js Frontend
+               (Deployment Vercel)
+                       |
+                API Proxy (/api/v1)
+                       |
+                       v
+               Express REST API
+               (Deployment Railway)
+                       |
+              Routes / Controllers
+                       |
+              Services / Validasi
+                       |
+                       v
+                  Prisma ORM
+                       |
+                       v
+                 PostgreSQL
+                (Database Neon)
 ```
 
-API dipisahkan menjadi routes, controllers, services, dan validasi Zod. Autentikasi diproses melalui middleware; query data dibatasi berdasarkan pengguna yang sedang masuk.
+Backend API disusun menggunakan routes, controllers, services, dan lapisan validasi. Middleware autentikasi digunakan untuk melindungi endpoint tertentu, sedangkan pengambilan dan pengelolaan data dibatasi berdasarkan pengguna yang sedang masuk.
 
 ### ERD
 
@@ -97,7 +128,7 @@ Kemudian buka `http://localhost:3000`. Untuk menghentikan layanan tanpa menghapu
 ```powershell
 docker compose down
 ```
-
+z
 ## Perintah pengembangan
 
 Jalankan dari root repository:
