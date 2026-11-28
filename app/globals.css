@@ -2288,3 +2288,224 @@ h2 {
 .chart-gridlines i {
   border-color: #e2eadf;
 }
+
+/* Login dua kolom: kartu di kiri, gambar di kanan, tanpa scroll */
+.auth-page.auth-page-split {
+  display: block;
+  padding: 0;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.auth-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+}
+
+.auth-split .auth-card {
+  align-self: center;
+  margin: 0 auto;
+  max-width: calc(100% - 48px);
+  max-height: 100%;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth-visual {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--green);
+}
+
+.auth-visual img {
+  object-fit: cover;
+}
+
+/* Layar pendek: rapatkan isi supaya muat tanpa scroll */
+@media (max-height: 920px) {
+  .auth-split .auth-card {
+    padding: 20px 24px;
+  }
+  .auth-split .auth-brand {
+    margin-bottom: 14px;
+  }
+.auth-split .auth-illustration {
+  width: 90px;
+  height: 90px;
+  margin: -6px 0 8px auto;
+}
+  .auth-split .auth-card h1 {
+    margin-bottom: 6px;
+    font-size: 24px;
+  }
+  .auth-split .auth-intro {
+    margin-bottom: 14px;
+  }
+  .auth-split .auth-private {
+    margin-top: 14px;
+    padding-top: 10px;
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 16px;
+    padding: 24px;
+  }
+
+  /* Gambar jadi banner di atas kartu */
+  .auth-visual {
+    display: block;
+    order: -1;
+    height: 160px;
+    border-radius: 14px;
+  }
+
+  .auth-split .auth-card {
+    max-width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .auth-split {
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .auth-visual {
+    height: 130px;
+    border-radius: 12px;
+  }
+
+  /* Hemat ruang: ilustrasi kecil di kartu disembunyikan karena sudah ada banner */
+  .auth-split .auth-illustration {
+    display: none;
+  }
+}
+
+/* Tombol mata di kotak kata sandi */
+.password-field {
+  position: relative;
+  display: block;
+}
+
+.password-field input {
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+
+.password-toggle:hover {
+  background: var(--green-pale);
+  color: var(--green-dark);
+}
+
+/* Sembunyikan ikon mata bawaan Microsoft Edge supaya tidak dobel */
+.password-field input::-ms-reveal {
+  display: none;
+}
+
+/* Label form login tebal, isi kotak tetap normal */
+.auth-form .form-label {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.auth-form .form-label input {
+  font-weight: 400;
+}
+
+/* Kotak isian dengan ikon status (centang hijau / silang merah) */
+.field-wrap {
+  position: relative;
+  display: block;
+}
+
+.field-wrap input {
+  padding-right: 44px;
+}
+
+/* Kotak kata sandi punya tombol mata, jadi ruangnya lebih lebar */
+.field-wrap.password-field input {
+  padding-right: 80px;
+}
+
+.field-status {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.password-field .field-status {
+  right: 50px;
+}
+
+.field-status-valid {
+  color: #3f8a5a;
+}
+
+.field-status-invalid {
+  color: #aa3f35;
+}
+
+.auth-form .form-label input.is-valid {
+  border-color: #3f8a5a;
+}
+
+.auth-form .form-label input[aria-invalid="true"] {
+  border-color: #aa3f35;
+  background: #fff;
+}
+
+.auth-form .form-label .field-message {
+  color: #aa3f35;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Kotak hijau saat daftar berhasil */
+.auth-success {
+  margin: 0 0 10px;
+  padding: 11px 12px;
+  border: 1px solid #cfe3d4;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #e2eadf;
+  color: #2f6b47;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.auth-success svg {
+  flex: 0 0 auto;
+  color: #3f8a5a;
+}
